@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>微笑骨實驗室｜第一次練習</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eaf0ff;color:#18233e;font:18px/1.7 system-ui,sans-serif}main{max-width:700px;margin:auto;padding:40px 20px}header p{color:#445478}h1{font-size:clamp(2rem,7vw,3rem);line-height:1.2}section{background:white;border-radius:24px;padding:28px;box-shadow:0 12px 32px #24345b12} .pet{font-size:64px;text-align:center;background:#eff8f4;border:3px solid #30544c;border-radius:18px;padding:24px}small{font-size:16px}button{font:inherit;cursor:pointer;min-height:48px}button:focus-visible{outline:3px solid #c34b00;outline-offset:4px}
+
+.choices{display:grid;gap:12px;margin:20px 0}button{border:2px solid #34538b;border-radius:12px;padding:12px 16px;background:#f5f7ff;color:#18233e;text-align:left}button:hover:not(:disabled){background:#dfe8ff}button:disabled{cursor:default;opacity:.65}#next{background:#244eac;color:white}#feedback{padding:12px;background:#eff8f4;border-radius:12px}pre{white-space:pre-wrap;background:#edf1fa;padding:16px;border-radius:12px;font:16px/1.7 ui-monospace,monospace}[hidden]{display:none!important}
+progress{width:100%;height:18px;accent-color:#244eac}.progress{margin-bottom:24px;padding:16px;background:#edf1fa;border-radius:12px}.progress p{margin:0 0 8px}
+</style>
+<main><header><small>第一次練習 · 約 2 分鐘</small><h1>微笑骨實驗室</h1><p>從一個按鈕開始，理解電子雞怎麼回應你。</p></header>
+<section aria-label="按鈕反應預測練習">
+<div class="progress"><p id="progressText" role="status">本輪已練 0 / 3 題 · 答對 0 題</p><progress id="progressBar" value="0" max="3" aria-label="本輪已完成題數"></progress><small>進度只記錄本輪；重新整理或再練一次會歸零。</small></div>
+<div class="pet" id="pet" role="img" aria-label="微笑骨等待按鈕輸入">🦴 😐</div>
+<h2 id="question"></h2><p id="context"></p><pre id="rule"></pre>
+<p>先預測結果，再點選答案。選完就會自動模擬按鈕，顯示真正的反應。</p>
+<div class="choices" id="choices"></div>
+<p id="feedback" role="status" hidden></p><button id="next" hidden>下一題</button>
+<p><small>這是瀏覽器模擬；規則是本次練習的設定，不代表實體零件已經接好。實體接線與獨立供電會在確認硬體後再練習。</small></p>
+</section></main>
+<script>
+const lessons = [
+ {question:'按一下 A，角色會變成什麼表情？',context:'起始狀態：角色是平靜臉 😐。這次模擬按一下 A。',rule:'如果收到 A 按鈕輸入：\n    將表情設為微笑',choices:['微笑 🙂','仍然平靜 😐','直接關機'],answer:0,face:'🙂',explain:'A 是輸入，程式把表情設成微笑，螢幕顯示 🙂。電源並沒有被關閉。'},
+ {question:'規則只寫 A，按 B 會怎樣？',context:'起始狀態：角色是平靜臉 😐。這次模擬按一下 B。',rule:'如果收到 A 按鈕輸入：\n    將表情設為微笑\n其他輸入：保持原樣',choices:['變成微笑 🙂','保持平靜 😐','自動長出新功能'],answer:1,face:'😐',explain:'這份規則沒有替 B 設計新反應，所以維持 😐。按鈕要做什麼，需要在程式裡定義。'},
+ {question:'連按兩次 A，最後會是什麼表情？',context:'起始狀態：角色是平靜臉 😐。這次模擬依序按 A、A。',rule:'每次收到 A 按鈕輸入：\n    平靜 😐 就改成微笑 🙂\n    微笑 🙂 就改成平靜 😐',choices:['微笑 🙂','平靜 😐','畫面消失'],answer:1,face:'😐',explain:'第一次 A：😐 變 🙂；第二次 A：🙂 變 😐。程式會參考目前狀態，再決定下一個畫面。'}
+];
+const el=id=>document.getElementById(id);
+let current=0, completed=0, correct=0, answered=false;
+function updateProgress(){
+ el('progressText').textContent='本輪已練 '+completed+' / '+lessons.length+' 題 · 答對 '+correct+' 題'+(completed===lessons.length?'，本輪完成！':'');
+ el('progressBar').max=lessons.length;el('progressBar').value=completed;
+}
+function render(){
+ answered=false;updateProgress();
+ const q=lessons[current];
+ el('question').textContent=q.question;el('context').textContent=q.context;el('rule').textContent=q.rule;
+ el('pet').textContent='🦴 😐';el('pet').setAttribute('aria-label','微笑骨起始狀態：平靜');
+ el('feedback').hidden=true;el('next').hidden=true;el('choices').replaceChildren();
+ q.choices.forEach((label,index)=>{const button=document.createElement('button');button.textContent=label;button.onclick=()=>answer(index);el('choices').append(button);});
+}
+function answer(index){
+ if(answered)return;
+ answered=true;
+ const q=lessons[current];
+ completed++;if(index===q.answer)correct++;updateProgress();
+ el('choices').querySelectorAll('button').forEach(button=>button.disabled=true);
+ el('pet').textContent='🦴 '+q.face;el('pet').setAttribute('aria-label','模擬後的微笑骨：'+q.face);
+ el('feedback').textContent=(index===q.answer?'答對了！':'這次預測不同，正確答案是「'+q.choices[q.answer]+'」。')+' '+q.explain;
+ el('feedback').hidden=false;el('next').hidden=false;
+ el('next').textContent=current===lessons.length-1?'再練一次':'下一題';
+}
+el('next').onclick=()=>{if(current===lessons.length-1){current=0;completed=0;correct=0;}else{current++;}render();el('question').tabIndex=-1;el('question').focus();};
+render();
+</script>
+</html>
