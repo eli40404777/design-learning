@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "微笑骨實驗室｜第一次練習",
+  "short_name": "微笑骨",
+  "lang": "zh-Hant",
+  "description": "用兩分鐘練習理解電子雞的按鈕、程式與角色回饋。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#eaf0ff",
+  "theme_color": "#244eac",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
